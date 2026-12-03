@@ -1,5 +1,5 @@
 /**
- * Prints the resume from `src/content` (the LinkedIn profile) to PDF in the owner's CV layout (one column, Inter, bold
+ * Prints the resume from `src/content` (the owner's CV) to PDF in the owner's CV layout (one column, Inter, bold
  * numbers): public/downloads/Savva_Kashin_CV.pdf, Kashin_Savva_CV_RU.pdf and Kashin_Savva_CV_UA.pdf,
  * the files behind the "Download PDF" button on /cv (not public/cv, which nginx would serve
  * instead of the page).
@@ -30,24 +30,21 @@ const CV_FILES: Record<Locale, string> = {
 // The CVs' own headline and section names (the site's role line is shorter).
 const LABELS = {
   en: {
-    headline:
-      'AI-First Senior Fullstack Engineer · React / Vue 3 / TypeScript · Node.js / NestJS · Python / FastAPI',
+    headline: 'Backend Golang Engineer · AI-first',
     summary: 'Summary',
     skills: 'Skills',
     experience: 'Experience',
     education: 'Education & languages',
   },
   ru: {
-    headline:
-      'AI-First Senior Fullstack-разработчик · React / Vue 3 / TypeScript · Node.js / NestJS · Python / FastAPI',
+    headline: 'Backend Golang-инженер · AI-first',
     summary: 'О себе',
     skills: 'Навыки',
     experience: 'Опыт работы',
     education: 'Образование и языки',
   },
   uk: {
-    headline:
-      'AI-First Senior Fullstack-розробник · React / Vue 3 / TypeScript · Node.js / NestJS · Python / FastAPI',
+    headline: 'Backend Golang-інженер · AI-first',
     summary: 'Про себе',
     skills: 'Навички',
     experience: 'Досвід роботи',
@@ -56,7 +53,18 @@ const LABELS = {
 }
 
 // Bold in the summary, as in the CVs.
-const SUMMARY_BOLD = ['AI-First', '7+', 'LegalTech', 'iGaming', 'FinTech', 'EPAM']
+const SUMMARY_BOLD = [
+  'Backend Golang Engineer',
+  'Backend Golang-инженер',
+  'Backend Golang-інженер',
+  '4+',
+  'Kraken (Kraken Prime)',
+  'T-Bank',
+  'Т-Банке',
+  'Т-Банку',
+  'EPAM',
+  'AI-first',
+]
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -70,7 +78,8 @@ const boldTerms = (html: string) =>
   )
 
 // Figures in the bullet points ("~8.5x", "2–4", "&lt;300 ms", "1–3k"), not names like C4 or p75.
-const UNITS = 'x|%|\\+|ms|s|MB|KB|min|k|мс|с|МБ|КБ|минут|тыс\\.|тис\\.'
+const UNITS =
+  'x|%|\\+|ms|s|MB|KB|GB|min|h|k|M|bps|RPS|мс|с|МБ|КБ|ГБ|мин|хв|ч|год|минут|млн|тыс\\.|тис\\.'
 const boldFigures = (html: string) =>
   html.replace(
     new RegExp(
@@ -94,6 +103,9 @@ function render(locale: Locale, resume: Resume) {
     .filter((c) => c !== undefined)
     .map((c) => link(c.href, c.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')))
 
+  const points = (list: string[]) =>
+    `<ul>${list.map((point) => `<li>${boldFigures(escape(point))}</li>`).join('')}</ul>`
+
   const experience = resume.experience
     .map((job) => {
       const head = job.roles
@@ -110,14 +122,15 @@ function render(locale: Locale, resume: Resume) {
           <div class="row"><span>${head}${job.context ? ` <span class="muted">· ${escape(job.context)}</span>` : ''}</span><span class="date">${escape(job.period)}</span></div>
           ${roles}
           ${job.about ? `<p class="about">${escape(job.about).replace(/\n/g, '<br>')}</p>` : ''}
-          <ul>${job.points.map((point) => `<li>${boldFigures(escape(point))}</li>`).join('')}</ul>
+          ${points(job.points)}
+          ${(job.sections ?? []).map((section) => `<div class="subheading">${escape(section.name)}</div>${points(section.points)}`).join('')}
           ${job.stack ? `<div class="stack">${job.stack.map(escape).join(' · ')}</div>` : ''}
         </div>`
     })
     .join('')
 
   const education = [
-    ...resume.education.map((e) => [e.title, e.organization, e.period].join(', ')),
+    ...resume.education.map((e) => [e.title, e.organization, e.period].filter(Boolean).join(', ')),
     ...resume.languages,
   ]
 
@@ -159,6 +172,7 @@ function render(locale: Locale, resume: Resume) {
   .date { color: #888; white-space: nowrap; }
   .muted { color: #888; }
   .about { color: #444; margin: 1px 0 2px; }
+  .subheading { font-style: italic; color: #444; margin-top: 2px; }
   ul { list-style: none; }
   li { position: relative; padding-left: 9px; }
   li::before { content: '•'; position: absolute; left: 0; }

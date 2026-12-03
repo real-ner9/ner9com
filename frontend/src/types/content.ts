@@ -50,6 +50,8 @@ export interface ResumeEntry {
   /** Positions held inside one company, newest first. */
   roles?: { title: string; period: string; dates?: MonthRange }[]
   points: string[]
+  /** Further groups of points under their own subheading, e.g. "AI / LLM". */
+  sections?: { name: string; points: string[] }[]
   stack?: string[]
 }
 

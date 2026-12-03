@@ -56,6 +56,12 @@ const total = computed(() => {
       <ul v-if="entry.points.length" class="points">
         <li v-for="point in entry.points" :key="point">{{ point }}</li>
       </ul>
+      <template v-for="section in entry.sections" :key="section.name">
+        <p class="subheading">{{ section.name }}</p>
+        <ul class="points">
+          <li v-for="point in section.points" :key="point">{{ point }}</li>
+        </ul>
+      </template>
       <ul v-if="entry.stack" class="stack">
         <li v-for="item in entry.stack" :key="item"><BaseTag>{{ item }}</BaseTag></li>
       </ul>
@@ -105,6 +111,13 @@ const total = computed(() => {
 .context {
   color: var(--color-text-muted);
   font-size: 0.9rem;
+}
+
+.subheading {
+  margin-top: 6px;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .about {
